@@ -1,10 +1,9 @@
--- SHIELD HACKER LỎ V4 - PASTE TRỰC TIẾP (NO LỖI HTTPGET)
+-- SHIELD HACKER LỎ V6 - ALL CLIENT TROLL + SHIELD RIÊNG (UP VÀO GITHUB CỦA MÀY)
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Debris = game:GetService("Debris")
 local Workspace = game:GetService("Workspace")
 local TweenService = game:GetService("TweenService")
-local SoundService = game:GetService("SoundService")
 
 local player = Players.LocalPlayer
 local char, root, hum
@@ -14,52 +13,55 @@ local shieldPart = nil
 local repelConn = nil
 local shieldSize = Vector3.new(15,15,15)
 local shieldColor = Color3.fromRGB(0,255,255)
-local repelForce = 50
+local repelForce = 60
 
--- TỰ ĐỘNG HIỆN THÔNG BÁO HACKER LỎ NGAY KHI INJECT
-local function showHackerMessage()
-	local gui = Instance.new("ScreenGui", player.PlayerGui)
-	gui.ResetOnSpawn = false
-	gui.DisplayOrder = 999
+-- ALL CLIENT TROLL: Cả server thấy chữ + rung + sound
+local function trollAllClients()
+	for _, plr in pairs(Players:GetPlayers()) do
+		spawn(function()
+			local gui = Instance.new("ScreenGui", plr:WaitForChild("PlayerGui"))
+			gui.ResetOnSpawn = false
+			gui.DisplayOrder = 999
+			local text = Instance.new("TextLabel")
+			text.Size = UDim2.new(1,0,0.4,0)
+			text.Position = UDim2.new(0,0,0.3,0)
+			text.BackgroundTransparency = 1
+			text.Text = "Chúc mừng\nĐã kích hoạt script của hacker lỏ"
+			text.TextColor3 = Color3.fromRGB(255, 0, 255)
+			text.TextStrokeTransparency = 0
+			text.TextStrokeColor3 = Color3.new(0,0,0)
+			text.Font = Enum.Font.GothamBlack
+			text.TextScaled = true
+			text.Parent = gui
 
-	local text = Instance.new("TextLabel")
-	text.Size = UDim2.new(1,0,0.4,0)
-	text.Position = UDim2.new(0,0,0.3,0)
-	text.BackgroundTransparency = 1
-	text.Text = "Chúc mừng\nĐã kích hoạt script của hacker lỏ"
-	text.TextColor3 = Color3.fromRGB(255, 0, 255)
-	text.TextStrokeTransparency = 0
-	text.TextStrokeColor3 = Color3.new(0,0,0)
-	text.Font = Enum.Font.GothamBlack
-	text.TextScaled = true
-	text.Parent = gui
+			-- Sound hackerman (nếu plr có thể nghe)
+			local sound = Instance.new("Sound")
+			sound.SoundId = "rbxassetid://131961136"
+			sound.Volume = 2
+			sound.Parent = gui
+			sound:Play()
 
-	local sound = Instance.new("Sound")
-	sound.SoundId = "rbxassetid://131961136"
-	sound.Volume = 2
-	sound.Parent = gui
-	sound:Play()
+			-- Rung màn hình
+			spawn(function()
+				for i = 1,40 do
+					text.Position = UDim2.new(math.random(-15,15)/500, 0, 0.3 + math.random(-15,15)/500, 0)
+					wait(0.04)
+				end
+			end)
 
-	-- Rung màn hình
-	spawn(function()
-		for i = 1,30 do
-			text.Position = UDim2.new(math.random(-10,10)/500, 0, 0.3 + math.random(-10,10)/500, 0)
-			wait(0.05)
-		end
-		text.Position = UDim2.new(0,0,0.3,0)
-	end)
-
-	delay(5, function()
-		TweenService:Create(text, TweenInfo.new(1), {TextTransparency = 1, TextStrokeTransparency = 1}):Play()
-		wait(1)
-		gui:Destroy()
-	end)
+			-- Mất dần
+			delay(5, function()
+				TweenService:Create(text, TweenInfo.new(1.2, Enum.EasingStyle.Quad), {TextTransparency = 1, TextStrokeTransparency = 1}):Play()
+				wait(1.2)
+				gui:Destroy()
+			end)
+		end)
+	end
 end
 
--- UI NÚT BẬT/TẮT
+-- UI Nút cho riêng mày
 local gui = Instance.new("ScreenGui", player.PlayerGui)
 gui.ResetOnSpawn = false
-
 local btn = Instance.new("TextButton")
 btn.Size = UDim2.new(0,50,0,50)
 btn.Position = UDim2.new(0,10,1,-90)
@@ -99,14 +101,13 @@ local function repelNearby()
 		if part:IsA("BasePart") and not part.Anchored and not part:IsDescendantOf(char) then
 			local plr = Players:GetPlayerFromCharacter(part.Parent)
 			if plr then continue end
-
 			local dir = (part.Position - root.Position).Unit
 			local bv = Instance.new("BodyVelocity")
 			bv.Velocity = dir * repelForce
 			bv.MaxForce = Vector3.new(1e5,1e5,1e5)
 			bv.P = 3000
 			bv.Parent = part
-			Debris:AddItem(bv, 0.12)
+			Debris:AddItem(bv, 0.15)
 		end
 	end
 end
@@ -136,16 +137,12 @@ local function onCharacterAdded(c)
 	char = c
 	root = c:WaitForChild("HumanoidRootPart")
 	hum = c:WaitForChild("Humanoid")
-	if shieldEnabled then
-		createShield()
-	end
-	hum.Died:Connect(function()
-		if shieldEnabled then toggle() end
-	end)
+	if shieldEnabled then createShield() end
+	hum.Died:Connect(function() if shieldEnabled then toggle() end end)
 end
 
 player.CharacterAdded:Connect(onCharacterAdded)
 if player.Character then onCharacterAdded(player.Character) end
 
--- CHẠY NGAY KHI INJECT
-showHackerMessage()
+-- Chạy troll all client ngay khi inject
+trollAllClients()
